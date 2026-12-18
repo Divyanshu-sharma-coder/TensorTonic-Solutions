@@ -10,17 +10,11 @@ def train_logistic_regression(X: np.ndarray, y: np.ndarray, lr: float = 0.1, ste
     """
     Returns the trained weights and bias as (w, b).
     """
-    X=np.asarray(X,float)
-    y=np.asarray(y,float)
-    N,D=X.shape
-    w=np.zeros(D)
-    b=0.0
+    X = np.insert(X, 0,1, axis = 1)
+    weights = np.zeros(X.shape[1])
+    for i in range(steps):
+        y_hat = _sigmoid(np.dot(X, weights))
+        weights = weights + lr*(np.dot((y-y_hat), X)/X.shape[0])
 
-    for _ in range(steps):
-        logits=X @ w +b 
-        preds = _sigmoid(logits)
-        grad_w=X.T @ (preds -y)/N
-        grad_b = np.mean(preds-y)
-        w-=lr*grad_w
-        b-=lr*grad_b
-    return w,b
+    return weights[1:],weights[0]
+        
